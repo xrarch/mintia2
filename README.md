@@ -56,9 +56,9 @@ LLMs "only" for debugging or research will eventually push a personal project
 across the moat that separates human individual work from the growing mass of
 Claude's detritus polluting the Internet and hobbyist spaces, that an increasing
 number of people are deluded into believing is their own work. Lacking both
-practical purpose, and devoid of human element or suffering from its thorough
-pollution by Claudeisms, I believe such projects are not of any value at all.
-Rather than sponsoring Claude to make sandcastles, I want to build my own that
+practical purpose, and devoid of human element (or suffering from its thorough
+pollution by Claudeisms), I believe such projects are not of any value at all.
+Rather than sponsoring Claude to make sandcastles, I want to make my own that
 are driven in every detail by the personal interests of myself, or of other
 people I've met in the course of working on these projects whose taste I
 appreciate and who want to contribute something.
