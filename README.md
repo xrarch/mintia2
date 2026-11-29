@@ -10,16 +10,14 @@ MINTIA aims to be something that might have come off of a weird workstation
 computer made by a doomed company in 1989, and that might have been considered
 a pretty strong system at the time. It is also intended to be very portable.
 
-## Kernel Design Acknowledgements
+## License
 
-The scheduler design is inspired by FreeBSD's ULE. The overall system structure,
-particularly the usage of a hierarchical interrupt structure and the usage of
-software interrupts for deferred events, is inspired by the Windows NT kernel.
-The memory manager is inspired by VMS, NT, and UVM. The overall structure of the
-IO system, particularly its fundamentally asynchronous nature, is inspired by
-VMS and NT. The locking design (usage of turnstiles and priority inheritance) is
-inspired by Solaris. The plug-n-play and power management aspects of the IO
-system are inspired by XNU's IOKit.
+MINTIA is licensed under GPLv3. See COPYING.
+
+## Supported Architectures
+
+<a href="https://github.com/xrarch/xremu"><img src="https://raw.githubusercontent.com/xrarch/mintia2/main/badge-17032.png" width="256"></a>
+<a href="https://github.com/fox32-arch/fox32"><img src="https://raw.githubusercontent.com/xrarch/mintia2/main/badge-fox32.png" width="256"></a>
 
 ## Condemnation of LLM Usage in Personal Projects
 
@@ -63,15 +61,6 @@ are driven in every detail by the personal interests of myself, or of other
 people I've met in the course of working on these projects whose taste I
 appreciate and who want to contribute something.
 
-## License
-
-MINTIA is licensed under GPLv3. See COPYING.
-
-## Supported Architectures
-
-<a href="https://github.com/xrarch/xremu"><img src="https://raw.githubusercontent.com/xrarch/mintia2/main/badge-17032.png" width="256"></a>
-<a href="https://github.com/fox32-arch/fox32"><img src="https://raw.githubusercontent.com/xrarch/mintia2/main/badge-fox32.png" width="256"></a>
-
 ## Building
 
 The [newsdk](http://github.com/xrarch/newsdk) should
@@ -103,3 +92,14 @@ If it doesn't boot automatically, type this command at the firmware prompt:
 `boot dks0s0 -tests`
 
 MINTIA should ~~boot to the login prompt~~ show you some cool fireworks.
+
+## Kernel Design Acknowledgements
+
+The scheduler design is inspired by FreeBSD's ULE. The overall system structure,
+particularly the usage of a hierarchical interrupt structure and the usage of
+software interrupts for deferred events, is inspired by the Windows NT kernel.
+The memory manager is inspired by VMS, NT, and UVM. The overall structure of the
+IO system, particularly its fundamentally asynchronous nature, is inspired by
+VMS and NT. The locking design (usage of turnstiles and priority inheritance) is
+inspired by Solaris. The plug-n-play and power management aspects of the IO
+system are inspired by XNU's IOKit.
