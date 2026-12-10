@@ -98,6 +98,9 @@ AgeWork(node):
 
       lock(pagetable)
       if pagetable still has valid PTEs:
+        -- process safe to access because there are valid PTEs so it must not
+        -- have been deleted
+        process = pagetable.Process
         lock(process.AgingList[oldest].Lock)
         InsertAtHead(process.AgingList[oldest].List, pagetable)
         pagetable.CurrentAgingList = oldest
