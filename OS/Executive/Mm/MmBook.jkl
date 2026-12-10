@@ -195,26 +195,6 @@ FN MmpCheckAndDeleteTrackingTable (
     // Check if the tracking table that is used to translate the given page
     // number should be deleted, and delete it if so.
 
-    // XXX A reasonable fear here is that another thread holding the structure
-    //     lock takes a page fault on a tracking table that had been paged out,
-    //     and then a caller of this function who really does not want to block
-    //     for pages, blocks indirectly for pages by waiting for that thread to
-    //     release the structure lock. This can't happen, because before we walk
-    //     from one tracking table level to the next while holding the structure
-    //     lock, we check to make sure the PTE is valid first. If it isn't, then
-    //     the live entry count of the tracking table is biased by 1 to ensure
-    //     its lifetime, and then the structure lock is dropped. The page can
-    //     then be faulted in. This process repeats until the lookup code
-    //     observes a valid PTE, which it can pin in the system working set
-    //     until the end of the operation by incrementing the reference count
-    //     on the PFE of the tracking table. As for why this function can be
-    //     sure it will also not take any page faults, it's because any tracking
-    //     table with valid entries (such as any ancestor of the one we're
-    //     looking for) is pinned in the system working set and can't be paged
-    //     out. Therefore if we run into an invalid PTE, then we can simply
-    //     terminate this operation, because that means that the leaf table we
-    //     are here to delete is gone anyway.
-
     ipl := KeAcquireLockExclusiveRaise ( &book^.StructureLock )
 
     // First look up the tracking table that corresponds to the page number.
@@ -319,6 +299,27 @@ FN MmpAllocatePageFromStandbyList (
         // embedded array, so some management of the tracking tables is
         // required now that we have invalidated a TTE.
 
+        IF pfe^.U.Used.Backing == 0 THEN
+            // This page's backing location is recorded as zero, which means it
+            // has no backing that is owned by the memory manager. That is, we
+            // weren't the ones who gave it a backing store, nor do we know
+            // where to find that. This usually means this is a file page,
+            // which is the province of filesystem drivers to look up.
+
+            // Since we don't need to store backing store information for this
+            // page (it has functionally returned to an uninitialized state, as
+            // far as we are concerned), we should decrement the live entry
+            // count of the containing tracking table, in the hope of freeing
+            // it.
+
+            MmpDecrementLiveEntryCount ( tte )
+
+            // We may or may not have dropped the count to zero, but this isn't
+            // an appropriate time to deal with it in any case. The tracking
+            // table will get deleted when it is trimmed from the system working
+            // set, or when the book is deleted.
+        END
+
         // We can decrement the reference count on the page that contained the
         // TTE, potentially allowing it to be trimmed from the system working
         // set and paged out.
@@ -341,71 +342,6 @@ FN MmpAllocatePageFromStandbyList (
             &ttpfe^.References, // ptr
             0xFFFFFFFF, // inc
         )
-
-        IF pfe^.U.Used.Backing == 0 THEN
-            // This page's backing location is recorded as zero, which means it
-            // has no backing that is owned by the memory manager. That is, we
-            // weren't the ones who gave it a backing store, nor do we know
-            // where to find that. This usually means this is a file page,
-            // which is the province of filesystem drivers to look up.
-
-            // Since we don't need to store backing store information for this
-            // page (it has functionally returned to an uninitialized state, as
-            // far as we are concerned), we should decrement the live entry
-            // count of the containing tracking table, in the hope of freeing
-            // it.
-
-            IF MmpDecrementLiveEntryCount ( tte ) != 1 THEN
-                // Didn't drop the count to zero, so exit.
-
-                GOTO Exit
-            END
-
-            // Did drop the count to zero, so we want to get rid of this table.
-            // Can't do this under the PFE lock, so we have to drop it. But
-            // that will cause the book's lifetime to become uncertain. So first
-            // try to increment the book's reference count.
-
-            IF NOT MmpConditionallyReferenceBook ( book ) THEN
-                // Someone is actively deleting the book already and is going
-                // to free this tracking table anyway, so we don't have to do
-                // anything. Just exit.
-
-                GOTO Exit
-            END
-
-            KeReleaseLockLower ( &pfe^.Lock, ipl )
-
-            // Now we can safely delete the tracking table. We use the book
-            // page number of the PFE we just allocated in order to find the
-            // tracking table that needs deleting, since any pointer into the TT
-            // is now unsafe after dropping locks.
-
-            // This PFE is in our custody fully now so we don't need to worry
-            // about the book page number changing and can pass it directly in.
-
-            // It's possible that while locks are dropped, someone will create
-            // another entry in this table, and then we shouldn't delete it.
-            // It's also possible that someone else deletes it. These cases will
-            // be detected under the book structure lock and will be a harmless
-            // no-op.
-
-            MmpCheckAndDeleteTrackingTable (
-                book, // book
-                &pfe^.U.Used.BookPageNumber, // pagenumber
-            )
-
-            // Release the reference we took out on the book. Make sure to defer
-            // any deletion of the book that this causes since that isn't safe
-            // to do right now.
-
-            MmpUnreferenceBook (
-                book, // book
-                TRUE, // defer
-            )
-
-            RETURN pfe
-        END
     END
 
 @Exit
