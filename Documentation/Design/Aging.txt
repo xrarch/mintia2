@@ -1,0 +1,112 @@
+InitializeAging(node):
+  -- initialize aging state for the node
+
+  node.AgeThreadCount = min(node.Processors, number of ages) - 1
+
+  for i = 1, node.AgeThreadCount:
+    CreateThread(node, AgeThread)
+  end
+
+  for all ages:
+    InitializeList(node.AgingWorkList[age].List)
+  end
+end
+
+StartAging(node):
+  -- initiate multithreaded page table aging
+
+  lock(node.ProcessAgingList.Lock)
+
+  for all processes in node.ProcessAgingList.List:
+    -- take lock to protect aging list and move the entire thing onto the work
+    -- list, then reference all the page tables to stop them from being deleted.
+
+    for all ages:
+      lock(node.AgingWorkList[age].Lock)
+      lock(process.AgingList[age].Lock)
+
+      for all pagetables in process.AgingList[age].List:
+        RemoveFromList(process.AgingList[age].List, pagetable)
+        InsertAtTail(node.AgingWorkList[age].List, pagetable)
+        ReferencePage(pagetable)
+        pagetable.CurrentAgingList = null
+      end
+
+      unlock(process.AgingList[age].Lock)
+      unlock(node.AgingWorkList[age].Lock)
+    end
+  end
+
+  unlock(node.ProcessAgingList.Lock)
+
+  -- parallelize the aging work
+
+  IncrementSemaphore(node.AgingSemaphore, node.AgeThreadCount)
+
+  -- synchronously do aging work also
+
+  AgeWork(node)
+end
+
+AgeThread(node):
+  -- parallelized aging thread
+
+  while true:
+    WaitSemaphore(node.AgingSemaphore)
+
+    AgeWork(node)
+  end
+end
+
+AgeWork(node):
+  -- perform the work of aging. each thread looks at the oldest age list first,
+  -- followed by younger ages. it attempts to trylock each of them and works on
+  -- whichever ones it manages to acquire.
+
+  for i = ages-1, 0, -1:
+    if not trylock(node.AgingWorkList[i].Lock):
+      continue
+
+    -- trylocked this work list, so nobody else is working on it and we can do
+    -- it.
+
+    for all pagetables on node.AgingWorkList[i].List:
+      for all valid ptes in pagetable:
+        lock(pagetable)
+        age(pte)
+        if pte was invalidated:
+          -- if the page was a tracking table, and it has no live entries, and
+          -- we manage to conditionally reference the book, then enqueue the
+          -- tracking table for deferred deletion. the book will be unreferenced
+          -- later.
+          if pfe is tracking table and
+            pfe.LiveEntryCount == 0 and
+            ConditionallyReferenceBook(pfe.Book):
+              unlock(pagetable)
+              EnqueueTrackingTableForDeletion(pfe)
+              continue
+          end
+          unlock(pagetable)
+          UnreferencePage(pfe)
+        else
+          unlock(pagetable)
+        end
+      end
+
+      -- put the page table on the aging list corresponding to the new oldest
+      -- age any PTE has.
+
+      lock(pagetable)
+      if pagetable still has valid PTEs:
+        lock(process.AgingList[oldest].Lock)
+        InsertAtHead(process.AgingList[oldest].List, pagetable)
+        pagetable.CurrentAgingList = oldest
+        unlock(process.AgingList[oldest].Lock)
+      end
+      unlock(pagetable)
+      UnreferencePage(pagetable)
+    end
+
+    unlock(node.AgingWorkList[i].Lock)
+  end
+end
