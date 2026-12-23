@@ -24,6 +24,25 @@ HaluFox32Out:
 ]
 
 #SECTION "INITtext"
+FN (KeInterruptF) KepSpuriousDiskInterrupt (
+    IN interrupt : ^KeuInterrupt,
+    IN context : ^OsContext,
+)
+
+    // One single spurious disk interrupt occurs at boot, after IRQs are
+    // enabled, due to the bootloader doing stuff. The handler for it just
+    // disconnects itself.
+
+    KeuDisconnectInterrupt ( interrupt )
+END
+
+#SECTION "INITtext"
+KepSpuriousDiskInterruptObject : KeuInterrupt = {
+    [Routine] = &KepSpuriousDiskInterrupt,
+    [Ipl] = KEP_IPL_HIGH,
+}
+
+#SECTION "INITtext"
 FN HalpInitializeInterrupts (
     IN prb : ^KepPrb,
 )
@@ -46,6 +65,12 @@ FN HalpInitializeInterrupts (
     // Manually insert in PRB.
 
     prb^.IrqDispatchTable[0xFF] = int
+
+    // There is going to be one spurious disk interrupt due to activity of the
+    // bootloader. In order to avoid crashing due to an unexpected interrupt we
+    // set up this interrupt object which does nothing but clear itself.
+
+    prb^.IrqDispatchTable[0xF7] = int
 END
 
 #SECTION "INITtext"
