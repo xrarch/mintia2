@@ -69,6 +69,7 @@ AisixFSBoot:
 // check the type number of inode 2 (should be nonzero)
 
 	mov  t0, [s1 + INode_Type]
+	cmp  t0, 0
 	ifz jmp .notfound
 
 // get the first block number in the FAT chain
@@ -125,6 +126,10 @@ AisixFSBoot:
 	cmp  [0x2000], 0x676F646E
 	ifnz jmp .invalid
 
+// set stack to just below where we loaded it
+
+	mov  sp, 0x1FF0
+
 // jump to the entrypoint
 
 	mov  a0, [BootDiskId]
@@ -152,12 +157,19 @@ AisixFSBoot:
 // a1 - buffer
 ReadBlock:
 	add a0, 4
+	mov t2, [BootDiskId]
 	mov t0, 0x80002000
-	or  t0, [BootDiskId]
+	or  t0, t2
 	mov t1, 0x80003000
-	or  t1, [BootDiskId]
+	or  t1, t2
 	out t0, a1
 	out t1, a0
+
+.poll:
+	in   t0, t1       // poll for completion of disk read
+	cmp.8 t0, 0
+	ifnz rjmp .poll
+
 	ret
 
 .align 512            // fill rest of disk block with zeroes

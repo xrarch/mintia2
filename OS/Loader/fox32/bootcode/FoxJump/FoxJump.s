@@ -17,14 +17,19 @@ here:
 //   r2/t2: usable size in r2
 
 PastThePartitionTable:
-	mov r3, 0x80002000       // command to set the location of the buffer
-	or  r3, r0               // merge in the boot disk ID
-	mov r4, 0x80003000       // command to read a sector from a disk
-	or  r4, r0               // merge in the boot disk ID
-	out r3, 0xA00            // set the memory buffer location
-	out r4, 7                // read the sector into memory
+	mov  r3, 0x80002000       // command to set the location of the buffer
+	or   r3, r0               // merge in the boot disk ID
+	mov  r4, 0x80003000       // command to read a sector from a disk
+	or   r4, r0               // merge in the boot disk ID
+	out  r3, 0xA00            // set the memory buffer location
+	out  r4, 7                // read the sector into memory
 
-	jmp 0xA00
+.poll:
+	in   r5, r4               // poll for completion of disk read
+	cmp  r5, 0
+	ifnz rjmp .poll
+
+	jmp  0xA00
 
 here2:
 .bytes (508 - here2), 0

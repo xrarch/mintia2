@@ -368,8 +368,8 @@ FN BxEntry (
 
     ELSE
         BxBootDiskId = bootdiskid
-        BxRamSize = ramsize
-        BxUsableRamSize = usableramsize
+        BxRamSize = ramsize & 0xFFFFF000
+        BxUsableRamSize = usableramsize & 0xFFFFF000
     END
 
     // Reset the fox32 hardware.
@@ -631,7 +631,8 @@ FN BxInitializeMemory (
         blnode, // blnode
         desc, // desc
         FRAMEBUFFER_END >> RTL_PAGE_SHIFT, // startpfn
-        (0x4000000 - FRAMEBUFFER_END) >> RTL_PAGE_SHIFT, // pagecount
+        (BxRamSize - RTL_PAGE_SIZE - FRAMEBUFFER_END)
+            >> RTL_PAGE_SHIFT, // pagecount
         BL_MEMORY_FREE, // type
     )
 
@@ -810,6 +811,12 @@ FN (BlReadF) BxReadPartition (
         0x80003000 | BxBootDiskId, // port
         (offset / 512) + 4, // value
     )
+
+    // Poll for completion.
+
+    WHILE BxFox32In ( 0x80003000 | BxBootDiskId ) DO
+        NOTHING
+    END
 
     RETURN length
 END
