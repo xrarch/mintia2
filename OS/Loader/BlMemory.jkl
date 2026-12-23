@@ -160,10 +160,9 @@ FN BlAllocatePhysicalRange (
 ) : ^BlMemoryDescriptor
 
     // Allocate some physical memory by chopping off part of a descriptor.
-    // Start from the end so that low memory is conserved.
 
     listhead := &blnode^.DescriptorListHead
-    listentry := listhead^.Prev
+    listentry := listhead^.Next
 
     WHILE listentry != listhead DO
         desc := CONTAINEROF listentry TO BlMemoryDescriptor.Entry
@@ -190,7 +189,7 @@ FN BlAllocatePhysicalRange (
             END
 
             newdesc^.PageCount = pages
-            newdesc^.StartPfn = desc^.StartPfn + (desc^.PageCount - pages)
+            newdesc^.StartPfn = desc^.StartPfn
             newdesc^.Type = type
 
             // Insert after the old descriptor.
@@ -203,11 +202,12 @@ FN BlAllocatePhysicalRange (
             // Trim old descriptor.
 
             desc^.PageCount -= pages
+            desc^.StartPfn += pages
 
             RETURN newdesc
         END
 
-        listentry = listentry^.Prev
+        listentry = listentry^.Next
     END
 
     RETURN NULLPTR
