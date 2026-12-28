@@ -170,7 +170,7 @@ FN BlAllocatePhysicalRange (
         IF desc^.Type == BL_MEMORY_FREE AND
             desc^.PageCount >= pages THEN
 
-            // Draw the range from the end of this descriptor.
+            // Draw the range from the start of this descriptor.
 
             newdesc : ^BlMemoryDescriptor
 
@@ -192,9 +192,9 @@ FN BlAllocatePhysicalRange (
             newdesc^.StartPfn = desc^.StartPfn
             newdesc^.Type = type
 
-            // Insert after the old descriptor.
+            // Insert before the old descriptor.
 
-            RtlInsertAtHeadList (
+            RtlInsertAtTailList (
                 &desc^.Entry, // head
                 &newdesc^.Entry, // entry
             )
