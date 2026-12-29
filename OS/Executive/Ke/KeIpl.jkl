@@ -13,7 +13,7 @@ EXTERN FN (KeuCustodyListActivateF) PspActivateStackAllocation (
 #MACRO KepAcknowledgeSoftwareInterrupt ( prb, ipl ) [
     KeAssert ( ipl != KEP_IPL_LOW )
 
-    NOTHING (prb)^.PendingSoftwareInterrupts &= ~(KepPendingIpl ( ipl ))
+    (prb)^.PendingSoftwareInterrupts &= ~(KepPendingIpl ( ipl ))
 ]
 
 FNPTR KepSoftwareInterruptHandlerF ()
@@ -23,7 +23,7 @@ FN (KepSoftwareInterruptHandlerF) KepNoInterrupt ()
     // Called if no software interrupt is pending on entry to
     // KepDispatchSoftwareInterrupts.
 
-    NOTHING
+    // NOTHING
 END
 
 FN (KepSoftwareInterruptHandlerF) KepApcInterrupt ()

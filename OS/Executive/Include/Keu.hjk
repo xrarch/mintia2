@@ -363,18 +363,18 @@ END
 ]
 
 #MACRO KeuSetVmPrivilege ( thread ) [
-    NOTHING (thread)^.VmPrivilegeBits |= KEU_VM_PRIVILEGE
-    NOTHING (thread)^.PageTierIndex = 0
+    (thread)^.VmPrivilegeBits |= KEU_VM_PRIVILEGE
+    (thread)^.PageTierIndex = 0
 ]
 
 #MACRO KeuSetVmPrivilegeForFloor ( thread ) [
-    NOTHING (thread)^.VmPrivilegeBits |= KEU_VM_PRIVILEGE_PI_FLOOR
-    NOTHING (thread)^.PageTierIndex = 0
+    (thread)^.VmPrivilegeBits |= KEU_VM_PRIVILEGE_PI_FLOOR
+    (thread)^.PageTierIndex = 0
 ]
 
 #MACRO KeuClearVmPrivilegeForFloor ( thread ) [
-    NOTHING (thread)^.VmPrivilegeBits &= ~KEU_VM_PRIVILEGE_PI_FLOOR
-    NOTHING (thread)^.PageTierIndex = NOT (thread)^.VmPrivilegeBits
+    (thread)^.VmPrivilegeBits &= ~KEU_VM_PRIVILEGE_PI_FLOOR
+    (thread)^.PageTierIndex = NOT (thread)^.VmPrivilegeBits
 ]
 
 EXTERN FN KeuIgnoreEvents ()
@@ -495,9 +495,9 @@ EXTERN FN KeuProcessCustodyList (
 )
 
 #MACRO KeuInitializeCustodyList ( list, activateroutine, context ) [
-    NOTHING (list)^.Head = NULLPTR
-    NOTHING (list)^.ActivateRoutine = (activateroutine)
-    NOTHING (list)^.Context = (context)
+    (list)^.Head = NULLPTR
+    (list)^.ActivateRoutine = (activateroutine)
+    (list)^.Context = (context)
 ]
 
 STRUCT KeuCachedStack
@@ -543,14 +543,12 @@ EXTERN FN KeuReaperBarrier (
     // from other contexts while the thread is on a ready queue, and if it's the
     // currently running thread, it ain't on a ready queue.
 
-    NOTHING VOLATILE (thread)^.Pinned
-
+    VOLATILE (thread)^.Pinned
     BARRIER
 
     KeAssert ( (thread) == KeCurrentThread () )
 
-    NOTHING VOLATILE (thread)^.Pinned = pinned
-
+    VOLATILE (thread)^.Pinned = pinned
     BARRIER
 ]
 
@@ -572,15 +570,15 @@ EXTERN FN KeuReaperBarrier (
 #MACRO KeuInitializeTurnstile ( turnstile ) [
 #IF BLD_MP
 #IF BLD_LOCKDEP
-    NOTHING (turnstile)^.Spinlock.Word = 0
+    (turnstile)^.Spinlock.Word = 0
     KepLockDepInitializeSpinlock (&(turnstile)^.Spinlock, "Turnstile")
 #ELSE
-    NOTHING (turnstile)^.Spinlock = KEP_INITIAL_SPINLOCK
+    (turnstile)^.Spinlock = KEP_INITIAL_SPINLOCK
 #END
-    NOTHING (turnstile)^.PinCount = 0
+    (turnstile)^.PinCount = 0
 #END
-    NOTHING (turnstile)^.Free = NULLPTR
-    NOTHING (turnstile)^.WaiterHeapRoot = NULLPTR
+    (turnstile)^.Free = NULLPTR
+    (turnstile)^.WaiterHeapRoot = NULLPTR
 ]
 
 #IF BLD_MP

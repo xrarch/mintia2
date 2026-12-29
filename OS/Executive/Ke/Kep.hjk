@@ -32,7 +32,7 @@
 #IF KEP_VIRTUAL_PRB
 
 #MACRO KepToGlobalPrb ( prb ) [
-    NOTHING (prb) = (prb)^.RealVirtual
+    (prb) = (prb)^.RealVirtual
 ]
 
 #ELSE
@@ -137,19 +137,19 @@
 ]
 
 #MACRO KepSetInteractiveForBehavior ( thread ) [
-    NOTHING (thread)^.InteractiveBits |= KEP_INTERACTIVE_WELL_BEHAVED
+    (thread)^.InteractiveBits |= KEP_INTERACTIVE_WELL_BEHAVED
 ]
 
 #MACRO KepSetInteractiveForFloor ( thread ) [
-    NOTHING (thread)^.InteractiveBits |= KEP_INTERACTIVE_PI_FLOOR
+    (thread)^.InteractiveBits |= KEP_INTERACTIVE_PI_FLOOR
 ]
 
 #MACRO KepClearInteractiveForBehavior ( thread ) [
-    NOTHING (thread)^.InteractiveBits &= ~KEP_INTERACTIVE_WELL_BEHAVED
+    (thread)^.InteractiveBits &= ~KEP_INTERACTIVE_WELL_BEHAVED
 ]
 
 #MACRO KepClearInteractiveForFloor ( thread ) [
-    NOTHING (thread)^.InteractiveBits &= ~KEP_INTERACTIVE_PI_FLOOR
+    (thread)^.InteractiveBits &= ~KEP_INTERACTIVE_PI_FLOOR
 ]
 
 // Smear the well-behaved bit into the PI bit.
@@ -1039,9 +1039,9 @@ EXTERN KepLockClasses : KepLockClass[KEP_LOCKDEP_NUM_CLASSES]
 
 #MACRO KepCaptureLocalTicks ( uquad, prb ) [
     WHILE TRUE DO
-        NOTHING (uquad)^.High = (prb)^.LocalTicks.High
+        (uquad)^.High = (prb)^.LocalTicks.High
         BARRIER
-        NOTHING (uquad)^.Low = (prb)^.LocalTicks.Low
+        (uquad)^.Low = (prb)^.LocalTicks.Low
         BARRIER
 
         IF (uquad)^.High == (prb)^.LocalTicksCheckHigh THEN
@@ -1056,9 +1056,9 @@ EXTERN KepLockClasses : KepLockClass[KEP_LOCKDEP_NUM_CLASSES]
     WHILE TRUE DO
         sup := KeCurrentVolatileNode ()^.SharedUserPage
 
-        NOTHING (uquad)^.High = (sup)^.Uptime.High
+        (uquad)^.High = (sup)^.Uptime.High
         KeMemoryBarrier ()
-        NOTHING (uquad)^.Low = (sup)^.Uptime.Low
+        (uquad)^.Low = (sup)^.Uptime.Low
         KeMemoryBarrier ()
 
         IF (uquad)^.High == (sup)^.UptimeCheckHigh THEN
@@ -1115,11 +1115,11 @@ EXTERN KepLockClasses : KepLockClass[KEP_LOCKDEP_NUM_CLASSES]
 #ELSE
 
 #MACRO KepCaptureLocalTicks ( uquad, prb ) [
-    NOTHING (uquad)^.Quad = (prb)^.LocalTicks.Quad
+    (uquad)^.Quad = (prb)^.LocalTicks.Quad
 ]
 
 #MACRO KepCaptureCurrentTicks ( uquad ) [
-    NOTHING (uquad)^.Quad =
+    (uquad)^.Quad =
         KeCurrentVolatileNode ()^.SharedUserPage^.Uptime.Quad
 ]
 
@@ -1152,17 +1152,17 @@ EXTERN KepLockClasses : KepLockClass[KEP_LOCKDEP_NUM_CLASSES]
 #END
 
 #MACRO KepInitializeDispatchObject ( hdr, name, type ) [
-    NOTHING (hdr)^.Name = (name)
+    (hdr)^.Name = (name)
 #IF BLD_MP
     KepInitializeSpinlock ( &(hdr)^.Spinlock, "DispatchObject" )
 #END
-    NOTHING (hdr)^.Type = (type)
+    (hdr)^.Type = (type)
 ]
 
 #MACRO KepInitializeQueuedDispatchObject ( hdr, name, type ) [
     KepInitializeDispatchObject ( &(hdr)^.Header, name, type )
     RtlInitializeList ( &(hdr)^.WaitListHead )
-    NOTHING (hdr)^.WaiterCount = 0
+    (hdr)^.WaiterCount = 0
 ]
 
 FNPTR KepShouldSatisfyF (

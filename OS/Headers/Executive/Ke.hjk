@@ -60,14 +60,14 @@ EXTERN FN KepLockDepInitializeLock (
 )
 
 #MACRO KeInitializeLock ( lock, class ) [
-    NOTHING (lock)^.Ptr = 0
+    (lock)^.Ptr = 0
     KepLockDepInitializeLock ( lock, class )
 ]
 
 #ELSE
 
 #MACRO KeInitializeLock ( lock, class ) [
-    NOTHING (lock)^.Ptr = 0
+    (lock)^.Ptr = 0
 ]
 
 #END
@@ -142,8 +142,8 @@ EXTERN FN KeOrUlongRelaxed (
 #DEFINE KeOrUlongRelaxed [KeOrUlong]
 
 #MACRO KeIncrementUlongMp ( ptr, inc ) [
-    NOTHING (ptr)^
-    NOTHING (ptr)^ += (inc)
+    (ptr)^
+    (ptr)^ += (inc)
 ]
 
 #END
@@ -793,8 +793,8 @@ EXTERN KepAssertionMessage : UBYTE[]
 ]
 
 #MACRO KeInitializeLockWithOwner ( lock, owner ) [
-    NOTHING (lock)^.Ptr = (owner) | KEP_LOCK_WRITE_LOCKED
+    (lock)^.Ptr = (owner) | KEP_LOCK_WRITE_LOCKED
 #IF BLD_LOCKDEP
-    NOTHING (lock)^.Class = NULLPTR
+    (lock)^.Class = NULLPTR
 #END
 ]

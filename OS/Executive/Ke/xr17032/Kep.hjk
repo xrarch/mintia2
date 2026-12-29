@@ -20,7 +20,7 @@ EXTERN FN KepLockDepInitializeSpinlock (
 )
 
 #MACRO KepInitializeSpinlock ( spinlock, name ) [
-    NOTHING (spinlock)^.Word = 0
+    (spinlock)^.Word = 0
     KepLockDepInitializeSpinlock (spinlock, name)
 ]
 
@@ -31,7 +31,7 @@ EXTERN FN KepLockDepInitializeSpinlock (
 #ELSE
 
 #MACRO KepInitializeSpinlock ( spinlock, name ) [
-    NOTHING (spinlock)^ = 0
+    (spinlock)^ = 0
 ]
 
 #MACRO KepSpinlockIsReleased ( lock ) [
@@ -55,9 +55,9 @@ EXTERN FN KepLockDepInitializeSpinlock (
 
     // Set spinlock un-owned.
 #IF BLD_LOCKDEP
-    NOTHING VOLATILE (spinlock)^.Word = 0
+    VOLATILE (spinlock)^.Word = 0
 #ELSE
-    NOTHING VOLATILE (spinlock)^ = 0
+    VOLATILE (spinlock)^ = 0
 #END
     BARRIER
 
@@ -76,14 +76,14 @@ EXTERN FN KepLockDepInitializeSpinlock (
 
     // Set spinlock un-owned.
 #IF BLD_LOCKDEP
-    NOTHING VOLATILE (spinlock1)^.Word = 0
-    NOTHING VOLATILE (spinlock2)^.Word = 0
+    VOLATILE (spinlock1)^.Word = 0
+    VOLATILE (spinlock2)^.Word = 0
 
     KepReleasedSpinlock ( spinlock1 )
     KepReleasedSpinlock ( spinlock2 )
 #ELSE
-    NOTHING VOLATILE (spinlock1)^ = 0
-    NOTHING VOLATILE (spinlock2)^ = 0
+    VOLATILE (spinlock1)^ = 0
+    VOLATILE (spinlock2)^ = 0
 #END
 
     BARRIER
@@ -107,11 +107,11 @@ EXTERN FN KepLockDepInitializeSpinlock (
 #END
 
 #MACRO KepRaiseIpl ( ipl ) [
-    NOTHING KEP_CURRENT_PRB_LOCAL^.Ipl
+    KEP_CURRENT_PRB_LOCAL^.Ipl
 
     KeAssert ( KEP_CURRENT_PRB_LOCAL^.Ipl <= ipl )
 
-    NOTHING VOLATILE KEP_CURRENT_PRB_LOCAL^.Ipl = ipl
+    VOLATILE KEP_CURRENT_PRB_LOCAL^.Ipl = ipl
 
     BARRIER
 ]

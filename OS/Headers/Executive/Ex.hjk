@@ -14,11 +14,11 @@ END
 #DEFINE EXP_ACTION_WAITABLE_PTR 1
 
 #MACRO ExInitializeAction ( action ) [
-    NOTHING (action)^.Waitable = NULLPTR
+    (action)^.Waitable = NULLPTR
 ]
 
 #MACRO ExStartAction ( action ) [
-    NOTHING (action)^.Waitable = CAST KeCurrentThread () TO ^VOID
+    (action)^.Waitable = CAST KeCurrentThread () TO ^VOID
 ]
 
 #MACRO ExIsActionInProgress ( action ) [
@@ -75,11 +75,11 @@ END
 
 #MACRO ExUnpackNameReference ( dest, reference ) [
     IF (reference)^.U.Inlined.Buffer[0] == 0 THEN
-        NOTHING (dest)^.Data = (reference)^.U.Reference.Data
-        NOTHING (dest)^.Length = (reference)^.U.Reference.Length
+        (dest)^.Data = (reference)^.U.Reference.Data
+        (dest)^.Length = (reference)^.U.Reference.Length
     ELSE
-        NOTHING (dest)^.Data = &(reference)^.U.Inlined.Buffer[0]
-        NOTHING (dest)^.Length = ExuFastComputeNameLength (
+        (dest)^.Data = &(reference)^.U.Inlined.Buffer[0]
+        (dest)^.Length = ExuFastComputeNameLength (
             &(reference)^.U.Inlined.Buffer[0], // buf
         )
     END
@@ -99,8 +99,8 @@ EXTERN FN ExCreateNameReference (
 ]
 
 #MACRO ExCreateNullNameReference ( reference ) [
-    NOTHING (reference)^.U.Inlined.Buffer[0] = 0
-    NOTHING (reference)^.U.Reference.Length = 0
+    (reference)^.U.Inlined.Buffer[0] = 0
+    (reference)^.U.Reference.Length = 0
 ]
 
 #MACRO ExIsNameReferenceNull ( reference ) [
@@ -129,7 +129,7 @@ EXTERN FN ExDuplicateString (
 ) : OsStatus
 
 #MACRO ExInitializeWorkItem ( item, routine ) [
-    NOTHING (item)^.Routine = (routine)
+    (item)^.Routine = (routine)
 ]
 
 FNPTR ExWorkItemF (

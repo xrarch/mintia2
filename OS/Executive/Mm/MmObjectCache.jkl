@@ -46,7 +46,7 @@ END
     // heap smashing from running off the end of an object which is more of a
     // hazard in slab caches.
 
-    NOTHING (CAST ((object) + (objectsize) - SIZEOF ULONG) TO ^ULONG)^ = (tag)
+    (CAST ((object) + (objectsize) - SIZEOF ULONG) TO ^ULONG)^ = (tag)
 ]
 
 EXPORT FN MmAllocateFromObjectCache (
@@ -331,7 +331,7 @@ FN (ExMagazineCacheFreeF) MmpFreeToObjectCache (
             )
         END
 
-        NOTHING (CAST ptr TO ^UINT)^ = vpe^.U.ObjectCache.FreeListHead
+        (CAST ptr TO ^UINT)^ = vpe^.U.ObjectCache.FreeListHead
 
         vpe^.U.ObjectCache.FreeListHead =
             CAST (ptr - MmpVpeToAddress ( mmnode, vpe )) >> 2 TO UINT
