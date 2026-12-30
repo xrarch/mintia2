@@ -469,6 +469,7 @@ FN MmpGarbageCollectVpnDb (
         RTL_PAGE_SIZE - 1) >> RTL_PAGE_SHIFT
 
     i := 0
+    freed := 0
 
     WHILE i < MMP_VPN_DB_RECLAIM_BUCKETS DO
         bucket := &mmnode^.VpnDbReclaimBuckets[i]
@@ -485,7 +486,9 @@ FN MmpGarbageCollectVpnDb (
             IF RtlEmptyList ( listhead ) THEN
                 // Nevermind.
 
-                GOTO NextBucket
+                KeReleaseLockLower ( &bucket^.Lock, ipl )
+
+                BREAK
             END
 
             pfe := CONTAINEROF listhead^.Next TO MmpPfe.Entry
@@ -549,11 +552,24 @@ FN MmpGarbageCollectVpnDb (
 
             RtlRemoveEntryList ( &pfe^.Entry )
 
-@NextBucket
-
             KeReleaseLockLower ( &bucket^.Lock, ipl )
+
+            // Free the page frame.
+
+            MmpFreePage ( pfe )
+
+            freed += 1
         END
 
         i += 1
+    END
+
+    IF freed THEN
+        // Uncharge the commit for all the freed pages at once.
+
+        MmuUnchargeCommit (
+            mmnode, // mmnode
+            freed, // pages
+        )
     END
 END
