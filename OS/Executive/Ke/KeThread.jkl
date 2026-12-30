@@ -6,7 +6,9 @@
 #INCLUDE "<ll>/System/OsStatus.hjk"
 #INCLUDE "<ll>/System/OsSignal.hjk"
 
-EXTERN FN PsExitThread ()
+EXTERN FN PsExitThread (
+    IN status : UWORD,
+)
 
 PUBLIC KeuUexecApcDispatcher : ^VOID
 PUBLIC KeuUexecSignalDispatcher : ^VOID
@@ -929,7 +931,7 @@ FN KepDispatchUserInterrupts ()
             // ready and then we will add this thread to the reaper list and
             // yield the processor for the last time.
 
-            PsExitThread ()
+            PsExitThread ( 0 )
 
 #IF BLD_CHK
             KeCrash ( "PsExitThread returned\n" )
