@@ -301,7 +301,7 @@ FN (ObuTypeInitializeF) PspInitializeProcessObject (
     process^.Paged = paged
     paged^.Process = process
 
-    quotablock : ^MmpQuotaBlock = NULLPTR
+    quotablock : ^MmpQuotaBlock
 
     IF flags & (OS_PROCESS_NEW_SESSION | OS_PROCESS_DETACH_QUOTA) ==
         (OS_PROCESS_NEW_SESSION | OS_PROCESS_DETACH_QUOTA) THEN
@@ -310,7 +310,7 @@ FN (ObuTypeInitializeF) PspInitializeProcessObject (
 
         quotablock = MmuLookupQuotaBlock (
             ctx^.QuotaUid, // uid
-            quotablock, // copyquotablock
+            PsuQuotaBlock ( currentprocess ), // copyquotablock
         )
 
         IF NOT quotablock THEN
@@ -972,16 +972,16 @@ FN OsAwaitActivationProcess (
 
     status = KeWaitForSingleObject (
         KE_USER_MODE, // waitmode
-        KE_ALERTABLE, // alertable
-        timeout, // timeout
+        alertable, // alertable
+        &sysinterval, // timeout
         &process^.ActivationEvent, // object
         NULLPTR, // argument
         continuation, // continuation
     )
 
-    PspAwaitActivationCommonFinish ( process, status )
-
     activationstatus = process^.Paged^.ActivationStatus
+
+    PspAwaitActivationCommonFinish ( process, status )
 
     RETURN status
 END

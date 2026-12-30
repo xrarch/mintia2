@@ -32,7 +32,7 @@ FN NsuCaptureOpenParameters (
     // Copy in the path.
 
     status = MmCaptureString (
-        &sysparams^.Captured.Path, // string
+        &userparams^.Path, // string
         &sysparams^.Path, // output
         OS_PATH_MAX, // maxlen
     )
@@ -185,6 +185,12 @@ FN NsuLookupObject (
     END
 
     object = handle.Entry^.Object
+
+    IF NOT object THEN
+        NsuUnreferenceHandle ( &handle )
+
+        RETURN OS_STATUS_INVALID_OBJECT_TYPE
+    END
 
     ObReferenceObject ( object )
 

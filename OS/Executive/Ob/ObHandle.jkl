@@ -18,7 +18,7 @@ FN (ExuHandleTableEnumerationF) ObpDestroyHandle (
 
     ObuCloseObject (
         process, // process
-        handle, // handle
+        handle << OS_HANDLE_SHIFT, // handle
     )
 END
 
@@ -222,6 +222,14 @@ FN ObuCloseObject (
     END
 
     KeReleaseLock ( &header^.Lock )
+
+    IF header^.Type^.Close THEN
+        header^.Type^.Close (
+            object, // object
+            entry.Access, // access
+            oldcount, // lasthandlecount
+        )
+    END
 
     // Unreference the object.
 
