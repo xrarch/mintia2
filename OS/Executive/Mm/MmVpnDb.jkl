@@ -96,7 +96,9 @@ FN MmpReferenceVpnDbPage (
 
         ipl = KeAcquireLockExclusiveRaise ( &bucket^.Lock )
 
-        IF counter^ != 1 THEN
+        refcount = counter^
+
+        IF refcount != 1 THEN
             // Something changed, so retry.
 
             KeReleaseLockLower ( &bucket^.Lock, ipl )
@@ -150,7 +152,9 @@ FN MmpReferenceVpnDbPage (
 
     ipl = KeAcquireLockExclusiveRaise ( &bucket^.Lock )
 
-    IF counter^ != 0 THEN
+    refcount = counter^
+
+    IF refcount != 0 THEN
         // The value of the counter changed, so retry.
 
         KeReleaseLockLower ( &bucket^.Lock, ipl )
