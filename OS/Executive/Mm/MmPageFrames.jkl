@@ -309,6 +309,15 @@ FN MmuAddPageReservation (
     thread := PsCurrentThread ()
     reserve := &thread^.ReservedPages[thread^.Tcb.ExecutingKapc]
 
+    mmnode := MmCurrentAffinityNode ()
+
+#IF BLD_NUMA
+    IF reserve^.Node THEN
+        mmnode = reserve^.Node
+        flags |= MM_ALLOCATE_NO_BORROW
+    END
+#END
+
     saveflags := flags
     actual = maximum
 
@@ -325,15 +334,6 @@ FN MmuAddPageReservation (
         flags &= ~MM_ALLOCATE_WAIT
         flags |= MM_ALLOCATE_NORMAL
     END
-
-    mmnode := MmCurrentAffinityNode ()
-
-#IF BLD_NUMA
-    IF reserve^.Node THEN
-        mmnode = reserve^.Node
-        flags |= MM_ALLOCATE_NO_BORROW
-    END
-#END
 
     reserve^.Debt = 0
     credit := reserve^.Credit
@@ -651,14 +651,22 @@ FN MmpUnreferencePage (
     ipl := KeAcquireLockExclusiveRaise ( &pfe^.Lock )
 
     packed := pfe^.Packed
+    oldcount : UWORD
 
     IF MmpGetPackedFlag ( packed, MMP_DELETED_PFE_FLAG ) THEN
-        // The page was marked deleted, so we have to drop the lock and free
-        // it.
+        // The page was marked deleted. Decrement the reference count, and if
+        // we saw it at 1 then we are responsible for freeing it.
+
+        oldcount = KeIncrementUlong (
+            &pfe^.References, // ptr
+            0xFFFFFFFF, // inc
+        )
 
         KeReleaseLockLower ( &pfe^.Lock, ipl )
 
-        MmpFreePage ( pfe )
+        IF oldcount == 1 THEN
+            MmpFreePage ( pfe )
+        END
 
         LEAVE
     END
@@ -671,7 +679,7 @@ FN MmpUnreferencePage (
 
     // Decrement under the lock.
 
-    oldcount := KeIncrementUlong (
+    oldcount = KeIncrementUlong (
         &pfe^.References, // ptr
         0xFFFFFFFF, // inc
     )
@@ -838,7 +846,7 @@ FN MmpAllocatePageFromReserve (
 #IF BLD_NUMA
     mmnode := reserve^.Node
 
-    IF count == 1 THEN
+    IF count + reserve^.Credit == 1 THEN
         // Count is now zero so clear the node to allow the next reserve to
         // reserve from any node.
 
