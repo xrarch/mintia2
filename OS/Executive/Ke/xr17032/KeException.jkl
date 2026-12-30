@@ -1244,6 +1244,27 @@ FN KepSwitchAddressSpace (
         process^.PageDirectoryPfn, // pgtb
         asidentry^.Asid, // asid
     )
+
+#IF BLD_MP
+    state := process^.BatchedShootdownState
+
+    IF state THEN
+        mask := &state^.ProcessorMask
+
+        IF mask^[prb^.GlobalId / 32] &
+            (1 << (prb^.GlobalId % 32)) == 0 THEN
+
+            // Set the bit for this processor since a thread from this process
+            // is running on it for the first time.
+
+            KeOrUlong (
+                &mask^[prb^.GlobalId / 32], // ptr
+                1 << (prb^.GlobalId % 32), // ulong
+            )
+        END
+    END
+#END
+
 END
 
 #SECTION "PAGEtext"
