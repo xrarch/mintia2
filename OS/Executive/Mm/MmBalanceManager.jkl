@@ -29,22 +29,6 @@ FN (ExWorkItemF) MmpAdjustPagedCacheWorker (
 
     empty := mmnode^.AvailablePageCount < mmnode^.LowPageCount
 
-    IF empty THEN
-        // Perform all deferred asynchronous deletions now, before adjusting
-        // pool caches, so that they are all freed to the pool caches and we
-        // can free up as much as possible.
-
-        PsuReaperWorker (
-            kenode, // context1
-            0, // context2
-        )
-
-        ObuDeferredDeletionWorker (
-            kenode, // context1
-            0, // context2
-        )
-    END
-
     IF kenode^.Id == 0 THEN
         // Boot node also reaps libraries.
 

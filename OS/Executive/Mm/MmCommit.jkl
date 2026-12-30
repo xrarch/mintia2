@@ -161,3 +161,23 @@ FN MmuUnchargeCommit (
         pages, // inc
     )
 END
+
+FN MmpAddCommit (
+    IN mmnode : ^MmpNode,
+    IN pages : UWORD,
+)
+
+    // Materialize the specified number of pages for commit.
+
+    pfs := mmnode^.PagefileState
+
+    KeIncrementPtr (
+        &pfs^.CommitLimit, // ptr
+        pages, // inc
+    )
+
+    KeIncrementPtr (
+        &pfs^.CommitRemaining, // ptr
+        pages, // inc
+    )
+END

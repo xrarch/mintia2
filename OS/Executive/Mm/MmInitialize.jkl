@@ -55,6 +55,8 @@ FN MmuJettisonUnusedResources ()
 
     bootnode := KeNumaNodeById ( 0 )^.Mmp
 
+    freed := 0
+
     WHILE listentry != listhead DO
         rsrc := CONTAINEROF listentry TO BlResource.Entry
 
@@ -88,6 +90,8 @@ FN MmuJettisonUnusedResources ()
                     // Free the page frame.
 
                     MmpFreePage ( pfe )
+
+                    freed += 1
                 END
 
                 i += 1
@@ -95,6 +99,15 @@ FN MmuJettisonUnusedResources ()
         END
 
         listentry = listentry^.Next
+    END
+
+    // Add the freed pages to the commit.
+
+    IF freed THEN
+        MmpAddCommit (
+            KeNumaNodeById ( 0 )^.Mmp, // mmnode
+            freed, // pages
+        )
     END
 END
 
@@ -223,6 +236,9 @@ FN MmpReclaimMemoryFromNode (
 
             mmnode^.AvailablePageCount += pages
             mmnode^.FluidPageCount += pages
+
+            mmnode^.PagefileState^.CommitLimit += pages
+            mmnode^.PagefileState^.CommitRemaining += pages
 
             pfn := desc^.StartPfn
             pfe := MmpPfnToPfe ( pfn )
